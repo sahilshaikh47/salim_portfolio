@@ -112,7 +112,7 @@ const defaultContent = {
         phone: '7722034747'
     },
     social: {
-        linkedin: 'https://linkedin.com/in/salim-shaikh-b2a1a7249',
+        linkedin: 'https://linkedin.com/in/salim-shaikh-2870b4308',
         github: '',
         instagram: 'https://instagram.com/salimmmm_7722',
         twitter: ''
