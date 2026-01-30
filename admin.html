@@ -158,16 +158,123 @@
             text-decoration: none;
             font-weight: 500;
         }
+
+        /* Login Screen Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .login-box h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #1a1a1a;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 1rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-error {
+            color: #f44336;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            min-height: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e5e5;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
     </style>
 </head>
 
 <body>
-    <div class="admin-container">
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <h1>🔒 Admin Panel Login</h1>
+            <p style="color: #666; margin-bottom: 2rem;">Enter your credentials to access the admin panel</p>
+
+            <div class="form-group">
+                <label>User ID</label>
+                <input type="text" id="loginId" placeholder="Enter your ID" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password">
+            </div>
+
+            <div id="loginError" class="login-error"></div>
+
+            <button class="login-btn" onclick="attemptLogin()">Login</button>
+
+            <a href="index.html" class="back-link" style="display: block; text-align: center; margin-top: 1.5rem;">←
+                Back to Portfolio</a>
+        </div>
+    </div>
+
+    <!-- Admin Panel (Hidden until login) -->
+    <div class="admin-container" id="adminContainer" style="display: none;">
         <a href="index.html" class="back-link">← Back to Portfolio</a>
 
         <div class="admin-header">
             <h1>Portfolio Admin Panel</h1>
             <p>Edit your portfolio content below</p>
+            <button onclick="logout()"
+                style="background: #f44336; color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 8px; cursor: pointer; margin-top: 1rem;">🚪
+                Logout</button>
         </div>
 
         <!-- Personal Information -->
@@ -282,6 +389,34 @@
                     <input type="url" id="githubUrl" placeholder="https://github.com/username">
                 </div>
             </div>
+        </div>
+
+        <!-- Motion Graphics Videos -->
+        <div class="admin-section">
+            <h2>Motion Graphics Videos</h2>
+            <div id="motionGraphicsList"></div>
+            <button class="add-btn" onclick="addMotionGraphic()">+ Add Motion Graphics Video</button>
+        </div>
+
+        <!-- Social Media Videos -->
+        <div class="admin-section">
+            <h2>Social Media Videos</h2>
+            <div id="socialMediaVideosList"></div>
+            <button class="add-btn" onclick="addSocialMediaVideo()">+ Add Social Media Video</button>
+        </div>
+
+        <!-- Education Videos -->
+        <div class="admin-section">
+            <h2>Education Videos</h2>
+            <div id="educationVideosList"></div>
+            <button class="add-btn" onclick="addEducationVideo()">+ Add Education Video</button>
+        </div>
+
+        <!-- Graphic Design -->
+        <div class="admin-section">
+            <h2>Graphic Design</h2>
+            <div id="graphicDesignList"></div>
+            <button class="add-btn" onclick="addGraphicDesign()">+ Add Graphic Design</button>
         </div>
 
         <button class="save-btn" onclick="saveAllContent()">Save All Changes</button>

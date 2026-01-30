@@ -1,7 +1,10 @@
 // Content Management System
 // This file handles all content storage and retrieval using localStorage
 
-const STORAGE_KEY = 'salim_portfolio_content';
+const DB_NAME = 'salim_portfolio_db';
+const STORE_NAME = 'content_store';
+const CONTENT_KEY = 'portfolio_data';
+const DB_VERSION = 1;
 
 // Default content structure
 const defaultContent = {
@@ -43,12 +46,6 @@ const defaultContent = {
             description: 'High-impact commercial video for a leading fashion brand featuring dynamic motion graphics and cinematic editing.',
             mediaType: 'image',
             image: 'assets/project-brand-commercial.jpg',
-            videos: [
-                'assets/videos/brandpromo.mp4',
-                'assets/videos/GIC Product Animation1 (1).mp4',
-                'assets/videos/2d5873b5-bd23-4ad9-99f4-497aa12934ac.mp4'
-            ],
-            videoUrl: '',
             link: '#'
         },
         {
@@ -56,12 +53,6 @@ const defaultContent = {
             description: 'Complete social media content package including short-form videos, reels, and stories for Instagram and TikTok.',
             mediaType: 'image',
             image: 'assets/project-social-media.jpg',
-            videos: [
-                'assets/videos/socialmedia.mp4',
-                'assets/videos/socialmedia (2).mp4',
-                'assets/videos/education.mp4'
-            ],
-            videoUrl: '',
             link: '#'
         },
         {
@@ -69,12 +60,69 @@ const defaultContent = {
             description: 'Professional corporate video with motion graphics, infographics, and smooth transitions for business presentation.',
             mediaType: 'image',
             image: 'assets/project-corporate.jpg',
-            videos: [
-                'assets/videos/c5b5dfde-fe9d-4e54-b30a-b15e6df395a8.mp4',
-                'assets/videos/education.mp4'
-            ],
-            videoUrl: '',
             link: '#'
+        }
+    ],
+    videoSections: {
+        motionGraphics: [
+            {
+                url: 'assets/videos/brandpromo.mp4',
+                title: 'Brand Promotion Video',
+                description: 'Dynamic brand promotional content with motion graphics',
+                aspectRatio: '16:9'
+            },
+            {
+                url: 'assets/videos/GIC Product Animation1 (1).mp4',
+                title: 'Product Animation',
+                description: 'GIC product showcase with 3D animation',
+                aspectRatio: '16:9'
+            },
+            {
+                url: 'assets/videos/2d5873b5-bd23-4ad9-99f4-497aa12934ac.mp4',
+                title: 'Brand Commercial',
+                description: 'Professional brand commercial video',
+                aspectRatio: '16:9'
+            },
+            {
+                url: 'assets/videos/c5b5dfde-fe9d-4e54-b30a-b15e6df395a8.mp4',
+                title: 'Corporate Branding',
+                description: 'Corporate brand identity video',
+                aspectRatio: '16:9'
+            }
+        ],
+        socialMedia: [
+            {
+                url: 'assets/videos/socialmedia.mp4',
+                title: 'Social Media Content',
+                description: 'Engaging social media video content',
+                aspectRatio: '9:16'
+            },
+            {
+                url: 'assets/videos/socialmedia (2).mp4',
+                title: 'Social Media Reel',
+                description: 'Instagram and TikTok ready content',
+                aspectRatio: '9:16'
+            }
+        ],
+        education: [
+            {
+                url: 'assets/videos/education.mp4',
+                title: 'Educational Content',
+                description: 'Professional educational video production',
+                aspectRatio: '16:9'
+            }
+        ]
+    },
+    graphicDesign: [
+        {
+            image: 'assets/graphic desing.jpeg',
+            title: 'Graphic Design',
+            description: 'Creative graphic design showcase'
+        },
+        {
+            image: 'assets/graphic design (2).jpeg',
+            title: 'Graphic Design Portfolio',
+            description: 'Professional graphic design work'
         }
     ],
     skills: [
@@ -119,55 +167,123 @@ const defaultContent = {
     }
 };
 
-// Get content from localStorage or return default
-function getContent() {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-        try {
-            return JSON.parse(stored);
-        } catch (e) {
-            console.error('Error parsing stored content:', e);
-            return defaultContent;
+// Initialize IndexedDB
+function initDB() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        
+        request.onerror = (event) => reject('IndexedDB error: ' + event.target.error);
+        
+        request.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+            }
+        };
+        
+        request.onsuccess = (event) => resolve(event.target.result);
+    });
+}
+
+// Get content from IndexedDB (falling back to localStorage for migration)
+async function getContent() {
+    try {
+        const db = await initDB();
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([STORE_NAME], 'readonly');
+            const store = transaction.objectStore(STORE_NAME);
+            const request = store.get(CONTENT_KEY);
+            
+            request.onerror = () => reject(request.error);
+            
+            request.onsuccess = () => {
+                let content = request.result;
+                
+                // If no content in DB, check localStorage (migration)
+                if (!content) {
+                    const stored = localStorage.getItem('salim_portfolio_content');
+                    if (stored) {
+                        try {
+                            content = JSON.parse(stored);
+                            // Auto-save to DB for next time
+                            saveContent(content).catch(console.error);
+                        } catch (e) {
+                            console.error('Migration error:', e);
+                        }
+                    }
+                }
+                
+                // Merge with default content
+                resolve(mergeContent(defaultContent, content || {}));
+            };
+        });
+    } catch (e) {
+        console.error('DB Error:', e);
+        return defaultContent;
+    }
+}
+
+// Deep merge function
+function mergeContent(defaultObj, storedObj) {
+    const merged = { ...defaultObj };
+    for (const key in storedObj) {
+        if (storedObj.hasOwnProperty(key)) {
+            if (typeof storedObj[key] === 'object' && !Array.isArray(storedObj[key]) && storedObj[key] !== null) {
+                merged[key] = mergeContent(defaultObj[key] || {}, storedObj[key]);
+            } else {
+                merged[key] = storedObj[key];
+            }
         }
     }
-    return defaultContent;
+    return merged;
 }
 
-// Save content to localStorage
-function saveContent(content) {
+// Save content to IndexedDB
+async function saveContent(content) {
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
-        return true;
+        const db = await initDB();
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([STORE_NAME], 'readwrite');
+            const store = transaction.objectStore(STORE_NAME);
+            const request = store.put(content, CONTENT_KEY);
+            
+            request.onerror = (e) => {
+                console.error('Save Error:', e);
+                resolve({ success: false, error: 'Detailed error: ' + e.target.error });
+            };
+            
+            request.onsuccess = () => resolve({ success: true });
+        });
     } catch (e) {
-        console.error('Error saving content:', e);
-        return false;
+        console.error('Save Exception:', e);
+        if (e.name === 'QuotaExceededError') {
+            return { success: false, error: 'Storage Full! Combined file size is too large.' };
+        }
+        return { success: false, error: e.message };
     }
 }
 
-// Update specific section of content
-function updateContent(section, data) {
-    const content = getContent();
+// Update specific section
+async function updateContent(section, data) {
+    const content = await getContent();
     content[section] = data;
     return saveContent(content);
 }
 
-// Handle image upload and convert to base64
+// Handle image/video upload - Helper remains the same but now used for larger files
 function handleImageUpload(file, callback) {
     if (!file) return;
-    
     const reader = new FileReader();
-    reader.onload = function(e) {
-        callback(e.target.result);
-    };
+    reader.onload = (e) => callback(e.target.result);
     reader.readAsDataURL(file);
 }
 
-// Reset to default content
-function resetContent() {
+// Reset content
+async function resetContent() {
     return saveContent(defaultContent);
 }
 
-// Export functions for use in other scripts
+// Export functions
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         getContent,

@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin-button.css">
 </head>
 
 <body>
@@ -78,6 +79,47 @@
         </div>
     </section>
 
+    <!-- Motion Graphics Section -->
+    <section class="video-section" id="motion-graphics">
+        <div class="container">
+            <h2 class="section-title">Motion Graphics</h2>
+            <div id="motionGraphicsGrid">
+                <!-- Motion graphics videos will be dynamically inserted -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Media Section -->
+    <section class="video-section" id="social-media">
+        <div class="container">
+            <h2 class="section-title">Social Media</h2>
+            <div id="socialMediaGrid">
+                <!-- Social media videos will be dynamically inserted -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Graphic Design Section -->
+    <section class="graphic-design-section" id="graphic-design">
+        <div class="container">
+            <h2 class="section-title">Graphic Design</h2>
+            <div class="graphics-grid" id="graphicDesignGrid">
+                <!-- Graphic design images will be dynamically inserted -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Education Section -->
+    <section class="video-section" id="education">
+        <div class="container">
+            <h2 class="section-title">Education</h2>
+            <div id="educationGrid">
+                <!-- Education videos will be dynamically inserted -->
+            </div>
+        </div>
+    </section>
+
+
     <!-- Skills Section -->
     <section class="skills" id="skills">
         <div class="container">
@@ -111,8 +153,11 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <p>&copy; <span id="currentYear"></span> <span id="footerName">Salim Shaikh</span>. All rights reserved.</p>
-            <a href="admin.html" class="admin-link">Admin Panel</a>
+            <div class="footer-content">
+                <a href="admin.html" class="admin-link">Admin Panel</a>
+                <p>&copy; <span id="currentYear"></span> <span id="footerName">Salim Shaikh</span>. All rights reserved.
+                </p>
+            </div>
         </div>
     </footer>
 
@@ -124,6 +169,15 @@
         <a href="#experience" class="nav-link">Experience</a>
         <a href="#contact" class="nav-link">Contact</a>
     </nav>
+
+    <!-- Fullscreen Video Modal -->
+    <div class="video-modal" id="videoModal">
+        <div class="video-modal-overlay" id="videoModalOverlay"></div>
+        <div class="video-modal-content">
+            <button class="video-modal-close" id="videoModalClose">✕</button>
+            <video class="video-modal-player" id="videoModalPlayer" controls></video>
+        </div>
+    </div>
 
     <script src="js/content.js"></script>
     <script src="js/main.js"></script>

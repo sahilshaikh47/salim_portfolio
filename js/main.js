@@ -1,67 +1,86 @@
 // Main Portfolio JavaScript
 // Handles dynamic content rendering and interactions
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Load and render content
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
     loadContent();
-    
-    // Initialize interactions
-    initNavigation();
-    initAnimations();
-    
-    // Set current year in footer
-    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    setupNavigation();
 });
 
-// Load content from storage and render
-function loadContent() {
-    const content = getContent();
+// Load and render all content
+async function loadContent() {
+    // Show loading state if needed
+    console.log('=== INDEX PAGE: Loading Content ===');
     
-    // Personal Information
-    document.getElementById('headerName').textContent = content.personal.name;
-    document.getElementById('footerName').textContent = content.personal.name;
-    document.getElementById('heroTitle').textContent = content.personal.title;
-    document.getElementById('heroSubtitle').textContent = content.personal.subtitle;
-    
-    // Profile Image
-    const profileImg = document.getElementById('profileImage');
-    if (content.personal.profileImage) {
-        profileImg.src = content.personal.profileImage;
+    try {
+        const content = await getContent();
+        
+        // Personal Information
+        if (content.personal) {
+            document.getElementById('headerName').textContent = content.personal.name || '';
+            document.getElementById('footerName').textContent = content.personal.name || '';
+            document.getElementById('heroTitle').textContent = content.personal.title || '';
+            document.getElementById('heroSubtitle').textContent = content.personal.subtitle || '';
+            
+            // Profile Image
+            const profileImg = document.getElementById('profileImage');
+            if (content.personal.profileImage) {
+                profileImg.src = content.personal.profileImage;
+            }
+            
+            // Hero Video Background
+            renderHeroVideo(content.personal.heroVideo);
+            
+            // Availability Badge
+            const availabilityBadge = document.getElementById('availabilityBadge');
+            const availabilityText = document.getElementById('availabilityText');
+            if (content.personal.availableForWork) {
+                if (availabilityText) availabilityText.textContent = 'Available for work';
+                if (availabilityBadge) availabilityBadge.style.display = 'flex';
+            } else {
+                if (availabilityBadge) availabilityBadge.style.display = 'none';
+            }
+        }
+        
+        // Tech Stack
+        renderTechStack(content.techStack || []);
+        
+        // Services
+        renderServices(content.services || []);
+        
+        // Projects
+        renderProjects(content.projects || []);
+        
+        // Skills
+        renderSkills(content.skills || []);
+        
+        // Experience
+        renderExperience(content.experience || []);
+        
+        // Contact Info
+        if (content.contact) {
+            renderContactInfo(content.contact);
+        }
+        
+        // Social Links
+        if (content.social) {
+            renderSocialLinks(content.social);
+        }
+        
+        // Video Sections
+        if (content.videoSections) {
+            renderVideoSection('motionGraphicsGrid', content.videoSections.motionGraphics || []);
+            renderVideoSection('socialMediaGrid', content.videoSections.socialMedia || []);
+            renderVideoSection('educationGrid', content.videoSections.education || []);
+        }
+        
+        // Graphic Design
+        if (content.graphicDesign) {
+            renderGraphicDesign(content.graphicDesign);
+        }
+    } catch (error) {
+        console.error('Error loading content:', error);
     }
-    
-    // Hero Video Background
-    renderHeroVideo(content.personal.heroVideo);
-    
-    // Availability Badge
-    const availabilityBadge = document.getElementById('availabilityBadge');
-    const availabilityText = document.getElementById('availabilityText');
-    if (content.personal.availableForWork) {
-        availabilityText.textContent = 'Available for work';
-        availabilityBadge.style.display = 'flex';
-    } else {
-        availabilityBadge.style.display = 'none';
-    }
-    
-    // Tech Stack
-    renderTechStack(content.techStack);
-    
-    // Services
-    renderServices(content.services);
-    
-    // Projects
-    renderProjects(content.projects);
-    
-    // Skills
-    renderSkills(content.skills);
-    
-    // Experience
-    renderExperience(content.experience);
-    
-    // Contact Info
-    renderContactInfo(content.contact);
-    
-    // Social Links
-    renderSocialLinks(content.social);
 }
 
 // Render Hero Video Background
@@ -137,16 +156,16 @@ function renderServices(services) {
     });
 }
 
-// Render Projects with Video Carousel
+// Render Projects (Images Only - No Videos)
 function renderProjects(projects) {
     const container = document.getElementById('projectsGrid');
     container.innerHTML = '';
     
-    projects.forEach((project, projectIndex) => {
+    projects.forEach((project) => {
         const card = document.createElement('div');
         card.className = 'project-card';
         
-        // Create media container
+        // Create media container with just the image
         const mediaContainer = document.createElement('div');
         mediaContainer.className = 'project-media-container';
         
@@ -156,83 +175,7 @@ function renderProjects(projects) {
         thumbnail.alt = project.title;
         thumbnail.className = 'project-thumbnail';
         
-        // Create video player
-        const videoPlayer = document.createElement('video');
-        videoPlayer.className = 'project-video-player';
-        videoPlayer.muted = true;
-        videoPlayer.playsInline = true;
-        
-        // Create play icon
-        const playIcon = document.createElement('div');
-        playIcon.className = 'project-play-icon';
-        
-        // Create carousel indicator
-        const carouselIndicator = document.createElement('div');
-        carouselIndicator.className = 'video-carousel-indicator';
-        
-        // Video carousel state
-        let currentVideoIndex = 0;
-        let isHovering = false;
-        const videoPlaylist = project.videos || [];
-        
-        // Function to load video
-        const loadVideo = (index) => {
-            if (videoPlaylist.length > 0) {
-                videoPlayer.src = videoPlaylist[index];
-                carouselIndicator.textContent = `${index + 1}/${videoPlaylist.length}`;
-            }
-        };
-        
-        // Initialize first video
-        if (videoPlaylist.length > 0) {
-            loadVideo(0);
-        }
-        
-        // Mouse enter - start video
-        card.addEventListener('mouseenter', () => {
-            if (videoPlaylist.length > 0) {
-                isHovering = true;
-                thumbnail.classList.add('hidden');
-                videoPlayer.classList.add('active');
-                playIcon.classList.add('playing');
-                
-                // Play current video
-                videoPlayer.play().catch(err => {
-                    console.log('Video play prevented:', err);
-                });
-            }
-        });
-        
-        // Mouse leave - stop video and reset
-        card.addEventListener('mouseleave', () => {
-            isHovering = false;
-            thumbnail.classList.remove('hidden');
-            videoPlayer.classList.remove('active');
-            playIcon.classList.remove('playing');
-            
-            videoPlayer.pause();
-            currentVideoIndex = 0;
-            loadVideo(0);
-        });
-        
-        // Video ended - play next video in playlist
-        videoPlayer.addEventListener('ended', () => {
-            if (isHovering && videoPlaylist.length > 0) {
-                currentVideoIndex = (currentVideoIndex + 1) % videoPlaylist.length;
-                loadVideo(currentVideoIndex);
-                videoPlayer.play().catch(err => {
-                    console.log('Video play prevented:', err);
-                });
-            }
-        });
-        
-        // Assemble media container
         mediaContainer.appendChild(thumbnail);
-        if (videoPlaylist.length > 0) {
-            mediaContainer.appendChild(videoPlayer);
-            mediaContainer.appendChild(playIcon);
-            mediaContainer.appendChild(carouselIndicator);
-        }
         
         // Create content section
         const content = document.createElement('div');
@@ -246,6 +189,192 @@ function renderProjects(projects) {
         // Assemble card
         card.appendChild(mediaContainer);
         card.appendChild(content);
+        container.appendChild(card);
+    });
+}
+
+// Render Video Section (Grouped by Aspect Ratio)
+function renderVideoSection(containerId, videos) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    // Group videos by aspect ratio
+    const portraitVideos = videos.filter(v => v.aspectRatio === '9:16');
+    const landscapeVideos = videos.filter(v => v.aspectRatio === '16:9' || !v.aspectRatio); // Default to landscape
+    const squareVideos = videos.filter(v => v.aspectRatio === '1:1');
+    
+    // Helper to render a group
+    const renderGroup = (groupVideos, title, gridClass = '') => {
+        if (groupVideos.length === 0) return;
+        
+        // Add sub-heading
+        const heading = document.createElement('h3');
+        heading.className = 'video-category-title';
+        heading.textContent = title;
+        heading.style.fontSize = '1.25rem';
+        heading.style.marginBottom = '1.5rem';
+        heading.style.marginTop = container.children.length > 0 ? '3rem' : '0'; // Add spacing if not first
+        heading.style.color = 'var(--text-dark)';
+        heading.style.borderLeft = '4px solid var(--accent-color)';
+        heading.style.paddingLeft = '1rem';
+        container.appendChild(heading);
+        
+        // Create grid
+        const grid = document.createElement('div');
+        grid.className = 'video-grid ' + gridClass;
+        
+        // Customize grid columns for portrait if needed
+        if (title.includes('Portrait')) {
+            grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(240px, 1fr))';
+        }
+        
+        groupVideos.forEach((video) => {
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            
+            // Add aspect ratio class
+            if (video.aspectRatio === '9:16') card.classList.add('portrait');
+            else if (video.aspectRatio === '1:1') card.classList.add('square');
+            else card.classList.add('landscape');
+            
+            // Create video container
+            const videoContainer = document.createElement('div');
+            videoContainer.className = 'video-container';
+            
+            // Create video element
+            const videoElement = document.createElement('video');
+            videoElement.className = 'video-player';
+            videoElement.src = video.url;
+            videoElement.muted = true;
+            videoElement.playsInline = true;
+            videoElement.loop = true;
+            
+            // Create overlay
+            const overlay = document.createElement('div');
+            overlay.className = 'video-overlay';
+            overlay.innerHTML = `
+                <div class="video-info">
+                    <h3>${video.title}</h3>
+                    <p>${video.description}</p>
+                </div>
+            `;
+            // Create play button
+            const playButton = document.createElement('div');
+            playButton.className = 'video-play-button';
+            playButton.innerHTML = '▶';
+            
+            // Hover to preview video
+            card.addEventListener('mouseenter', () => {
+                overlay.classList.add('visible');
+                playButton.style.opacity = '0.7';
+                videoElement.play().catch(err => console.log('Preview prevented:', err));
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                overlay.classList.remove('visible');
+                playButton.style.opacity = '1';
+                videoElement.pause();
+                videoElement.currentTime = 0;
+            });
+            
+            // Click to open modal
+            card.addEventListener('click', () => openVideoModal(video.url));
+            
+            // Assemble card
+            videoContainer.appendChild(videoElement);
+            videoContainer.appendChild(overlay);
+            videoContainer.appendChild(playButton);
+            card.appendChild(videoContainer);
+            grid.appendChild(card);
+        });
+        
+        container.appendChild(grid);
+    };
+    
+    // Render groups in order: Portrait -> Landscape -> Square
+    renderGroup(portraitVideos, 'Portrait Videos (9:16)');
+    renderGroup(landscapeVideos, 'Landscape Videos (16:9)');
+    renderGroup(squareVideos, 'Square Videos (1:1)');
+    
+    // If no videos at all
+    if (videos.length === 0) {
+        container.innerHTML = '<p class="text-center" style="color: #666;">No videos added yet.</p>';
+    }
+}
+
+// Open video in fullscreen modal
+function openVideoModal(videoUrl) {
+    const modal = document.getElementById('videoModal');
+    const player = document.getElementById('videoModalPlayer');
+    
+    player.src = videoUrl;
+    modal.classList.add('active');
+    player.play();
+}
+
+// Close video modal
+function closeVideoModal() {
+    const modal = document.getElementById('videoModal');
+    const player = document.getElementById('videoModalPlayer');
+    
+    player.pause();
+    player.src = '';
+    modal.classList.remove('active');
+}
+
+// Initialize video modal controls
+document.addEventListener('DOMContentLoaded', function() {
+    const closeBtn = document.getElementById('videoModalClose');
+    const overlay = document.getElementById('videoModalOverlay');
+    
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeVideoModal);
+    }
+    
+    if (overlay) {
+        overlay.addEventListener('click', closeVideoModal);
+    }
+    
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeVideoModal();
+        }
+    });
+});
+
+// Render Graphic Design
+function renderGraphicDesign(graphics) {
+    const container = document.getElementById('graphicDesignGrid');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    graphics.forEach((graphic) => {
+        const card = document.createElement('div');
+        card.className = 'graphic-card';
+        
+        // Create image
+        const img = document.createElement('img');
+        img.src = graphic.image;
+        img.alt = graphic.title;
+        img.className = 'graphic-image';
+        
+        // Create overlay
+        const overlay = document.createElement('div');
+        overlay.className = 'graphic-overlay';
+        overlay.innerHTML = `
+            <div class="graphic-info">
+                <h3>${graphic.title}</h3>
+                <p>${graphic.description}</p>
+            </div>
+        `;
+        
+        // Assemble card
+        card.appendChild(img);
+        card.appendChild(overlay);
         container.appendChild(card);
     });
 }
