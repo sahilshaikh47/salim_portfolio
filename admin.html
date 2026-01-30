@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Salim Shaikh Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+
+        .admin-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .admin-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #1a1a1a;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .image-upload-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 12px;
+            object-fit: cover;
+            margin-top: 1rem;
+            border: 2px solid #e5e5e5;
+        }
+
+        .tech-item,
+        .skill-item,
+        .service-item {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tech-item input,
+        .skill-item input,
+        .service-item input {
+            flex: 1;
+        }
+
+        .remove-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .add-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .save-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .save-btn:hover {
+            background: #1976D2;
+        }
+
+        .notification {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: #4CAF50;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .project-card {
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .project-card h3 {
+            margin-bottom: 1rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            color: #2196F3;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-container">
+        <a href="index.html" class="back-link">← Back to Portfolio</a>
+
+        <div class="admin-header">
+            <h1>Portfolio Admin Panel</h1>
+            <p>Edit your portfolio content below</p>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="admin-section">
+            <h2>Personal Information</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="fullName" placeholder="Salim Shaikh">
+                </div>
+                <div class="form-group">
+                    <label>Title/Headline</label>
+                    <input type="text" id="title" placeholder="I'm Editor & Designer">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Subtitle/Bio</label>
+                <textarea id="subtitle" rows="3"
+                    placeholder="Creating stunning visuals and compelling stories"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Profile Image</label>
+                <input type="file" id="profileImageUpload" accept="image/*">
+                <img id="profilePreview" class="image-upload-preview" style="display:none;">
+            </div>
+            <div class="form-group">
+                <label>Hero Background Video (Landing Page)</label>
+                <input type="file" id="heroVideoUpload" accept="video/*">
+                <video id="heroVideoPreview" class="image-upload-preview" controls
+                    style="display:none; width: 100%; max-height: 200px;"></video>
+                <small style="color: #666; display: block; margin-top: 0.5rem;">
+                    Upload a video to play in the background of the landing page (keep under 10MB, 10-15 seconds
+                    recommended)
+                </small>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="availableForWork">
+                        Available for Work
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tech Stack -->
+        <div class="admin-section">
+            <h2>Software & Tools</h2>
+            <div id="techStackList"></div>
+            <button class="add-btn" onclick="addTechItem()">+ Add Software/Tool</button>
+        </div>
+
+        <!-- Services -->
+        <div class="admin-section">
+            <h2>Services</h2>
+            <div id="servicesList"></div>
+            <button class="add-btn" onclick="addServiceItem()">+ Add Service</button>
+        </div>
+
+        <!-- Skills -->
+        <div class="admin-section">
+            <h2>Skills</h2>
+            <div id="skillsList"></div>
+            <button class="add-btn" onclick="addSkillItem()">+ Add Skill</button>
+        </div>
+
+        <!-- Projects -->
+        <div class="admin-section">
+            <h2>Projects</h2>
+            <div id="projectsList"></div>
+            <button class="add-btn" onclick="addProject()">+ Add Project</button>
+        </div>
+
+        <!-- Testimonials -->
+        <div class="admin-section">
+            <h2>Work Experience</h2>
+            <div id="experienceList"></div>
+            <button class="add-btn" onclick="addExperience()">+ Add Experience</button>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="admin-section">
+            <h2>Contact Information</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="contactEmail" placeholder="salim.shaikh@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" id="contactPhone" placeholder="+91 98765 43210">
+                </div>
+            </div>
+        </div>
+
+        <!-- Social Links -->
+        <div class="admin-section">
+            <h2>Social Media</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>LinkedIn</label>
+                    <input type="url" id="linkedinUrl" placeholder="https://linkedin.com/in/username">
+                </div>
+                <div class="form-group">
+                    <label>Instagram</label>
+                    <input type="url" id="instagramUrl" placeholder="https://instagram.com/username">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>GitHub (Optional)</label>
+                    <input type="url" id="githubUrl" placeholder="https://github.com/username">
+                </div>
+            </div>
+        </div>
+
+        <button class="save-btn" onclick="saveAllContent()">Save All Changes</button>
+    </div>
+
+    <div class="notification" id="notification">Changes saved successfully!</div>
+
+    <script src="js/content.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>
