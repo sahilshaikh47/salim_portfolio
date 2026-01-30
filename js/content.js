@@ -114,7 +114,7 @@ const defaultContent = {
     social: {
         linkedin: 'https://linkedin.com/in/salim-shaikh-b2a1a7249',
         github: '',
-        instagram: 'https://instagram.com/salim_shaikh_47',
+        instagram: 'https://instagram.com/salimmmm_7722',
         twitter: ''
     }
 };
