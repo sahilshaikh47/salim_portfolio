@@ -66,6 +66,12 @@ const defaultContent = {
     videoSections: {
         motionGraphics: [
             {
+                url: 'assets/videos/motion graphic.mp4',
+                title: 'Motion Graphics Reels',
+                description: 'Latest motion graphics showcase',
+                aspectRatio: '16:9'
+            },
+            {
                 url: 'assets/videos/brandpromo.mp4',
                 title: 'Brand Promotion Video',
                 description: 'Dynamic brand promotional content with motion graphics',
